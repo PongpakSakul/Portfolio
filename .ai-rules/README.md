@@ -15,7 +15,9 @@
 | Theme | Light/Dark ด้วย **class บน `<html>` + ปุ่ม toggle** |
 | ภาษา | **2 ภาษา: `th` (default) + `en`** ผ่าน route segment `/[locale]` + ปุ่ม toggle |
 | Data | **local typed content** ใน `src/content/` — ไม่มี backend, ไม่มี global state library |
-| Form | Contact form ส่งอีเมลจริงผ่าน **Server Action** |
+| Form | Contact form ส่งอีเมลจริงผ่าน **Server Action** (validator เขียนเอง + Resend REST API ผ่าน `fetch`) |
+| Dependency | **มีแค่ `next`, `react`, `react-dom`** — ทั้งเว็บไม่มี runtime dependency อื่น |
+| Routing เสริม | `src/proxy.ts` (Next 16 เปลี่ยนชื่อจาก `middleware.ts`) ทำ locale redirect |
 | Path alias | `@/` = `./src/` |
 | Language | UI text ผ่าน dictionary, comment ภาษาไทยได้, identifier ภาษาอังกฤษ |
 
