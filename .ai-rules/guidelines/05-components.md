@@ -1,106 +1,98 @@
 # 05. Components
 
-> **สถานะปัจจุบัน: `src/components/` ยังว่าง** — ไฟล์นี้คือ "แผนผังที่ตกลงกันไว้"
-> **กฎ:** ก่อนสร้าง component ใหม่ ให้ (1) เช็คว่ามีในตารางนี้และมีไฟล์อยู่จริงแล้วหรือไม่ (2) ถ้าสร้างใหม่ **ต้องอัปเดตตารางในไฟล์นี้ในคอมมิตเดียวกัน**
-> ห้ามเขียนโค้ดที่ import component ที่ยังไม่มีไฟล์จริง — ให้สร้างไฟล์นั้นก่อน
+> **กฎ:** ก่อนสร้าง component ใหม่ ให้เช็คตารางนี้ก่อน — ถ้ามีอยู่แล้วให้ใช้/เพิ่ม variant ไม่สร้างตัวที่สอง
+> ถ้าสร้างใหม่ **ต้องอัปเดตตารางในไฟล์นี้ในคอมมิตเดียวกัน**
 
-## `components/ui/` — primitive (ใช้ข้าม section)
+## `components/ui/` — primitive
 
-| Component | ใช้สำหรับ | Client? | สร้างแล้ว |
+| ไฟล์ | export | ใช้สำหรับ | Client? |
 |---|---|---|---|
-| `Container` | wrapper กว้างสูงสุด + padding ซ้ายขวา | server | ☐ |
-| `Section` | `<section>` + anchor id + spacing + heading slot | server | ☐ |
-| `Button` | ปุ่ม (variant: `primary` / `outline` / `ghost`, size: `sm` / `md`) | server | ☐ |
-| `LinkButton` | ลิงก์ที่หน้าตาเหมือนปุ่ม (wrap `next/link`) | server | ☐ |
-| `Card` | กล่องเนื้อหา (`bg-surface` + border + radius) | server | ☐ |
-| `Badge` | tag/ป้ายสกิล | server | ☐ |
-| `Heading` | h1-h3 ที่คุม scale ให้ตรงกัน | server | ☐ |
-| `Prose` | wrapper ของข้อความยาว (คุม line-height/max-width) | server | ☐ |
-| `Input` / `Textarea` | field ของ contact form (label + error + aria) | server¹ | ☐ |
-| `FormStatus` | แสดงผลลัพธ์ส่งฟอร์ม (`role="status"` / `role="alert"`) | server¹ | ☐ |
-| `Icon` | wrapper ของ svg (`aria-hidden` default) | server | ☐ |
-| `VisuallyHidden` | ข้อความสำหรับ screen reader | server | ☐ |
+| `Container.tsx` | `Container` | คุมความกว้างสูงสุด (`max-w-6xl`) + padding ซ้ายขวา | server |
+| `Section.tsx` | `Section` | `<section>` + anchor id + `scroll-mt` + eyebrow/heading/intro + `aria-labelledby` | server |
+| `Button.tsx` | `Button`, `LinkButton` | ปุ่ม (`primary` / `outline` / `ghost`, size `sm` / `md`) และลิงก์หน้าตาปุ่ม | server |
+| `Card.tsx` | `Card` | กล่องเนื้อหา (`default` / `interactive` / `highlight`), เลือก tag ได้ (`div` / `article` / `li`) | server |
+| `Badge.tsx` | `Badge` | ป้าย/tag (`neutral` / `accent` / `success`) | server |
+| `Field.tsx` | `InputField`, `TextareaField` | field ของฟอร์ม พร้อม label + error + `aria-invalid` / `aria-describedby` | server |
+| `icons.tsx` | `ArrowRightIcon`, `ArrowUpIcon`, `ExternalLinkIcon`, `CodeIcon`, `MenuIcon`, `CloseIcon`, `SunIcon`, `MoonIcon`, `MailIcon`, `MapPinIcon`, `GitHubIcon`, `LinkedInIcon`, `SOCIAL_ICON` | ไอคอน inline svg (`aria-hidden` ทุกตัว) | server |
 
-¹ เป็น presentational — state อยู่ที่ form ที่ครอบ (ดู [09](./09-forms-and-email.md))
+**ยังไม่มี (สร้างเมื่อจำเป็น):** `Heading`, `Prose`, `VisuallyHidden` (ใช้ `sr-only` ของ Tailwind แทนได้)
 
 ## `components/layout/`
 
-| Component | ใช้สำหรับ | Client? | สร้างแล้ว |
+| ไฟล์ | export | ใช้สำหรับ | Client? |
 |---|---|---|---|
-| `Header` | sticky header + nav + toggle 2 ตัว | server | ☐ |
-| `Nav` | nav หลัก (anchor ไป section) | server | ☐ |
-| `MobileNav` | เมนู hamburger | **client** | ☐ |
-| `Footer` | footer + social link + ปีลิขสิทธิ์ | server | ☐ |
-| `ThemeToggle` | สลับ light/dark (ดู [03](./03-styling-and-theming.md)) | **client** | ☐ |
-| `LocaleToggle` | สลับ th/en (ดู [04](./04-i18n.md)) | **client** | ☐ |
-| `SkipToContent` | ลิงก์ข้ามไปเนื้อหาหลัก (a11y) | server | ☐ |
-| `ScrollToTop` | ปุ่มกลับขึ้นบน | **client** | ☐ |
+| `Header.tsx` | `Header` | sticky header + logo + nav + toggle 2 ตัว + CTA | server |
+| `Footer.tsx` | `Footer` | ชื่อ + tagline + social + ลิขสิทธิ์ + back to top | server |
+| `SkipToContent.tsx` | `SkipToContent` | ลิงก์ข้ามไป `#main` (a11y) | server |
+| `navItems.ts` | `NAV_ITEMS`, `ResolvedNavItem` | รายการ anchor ของ nav (id คงที่ทั้ง 2 ภาษา) | — |
+| `ThemeToggle.tsx` | `ThemeToggle` | สลับ light/dark (`useSyncExternalStore` อ่าน class จาก DOM) | **client** |
+| `LocaleToggle.tsx` | `LocaleToggle` | สลับ th/en โดยเปลี่ยน segment แรกของ path + เขียน cookie | **client** |
+| `MobileNav.tsx` | `MobileNav` | เมนู hamburger (`aria-expanded`, ปิดด้วย Esc, คืน focus) | **client** |
+
+**ยังไม่มี:** `ScrollToTop` (ตอนนี้ใช้ anchor `#home` ใน Footer — ไม่ต้องใช้ JS)
 
 ## `features/<section>/` — section ของหน้าเว็บ
 
-| Feature | Section component | ของข้างใน |
+| Feature | Section (default export) | ของข้างใน |
 |---|---|---|
-| `hero` | `HeroSection` | ชื่อ, ตำแหน่ง, CTA, `CopyEmailButton` (client) |
-| `about` | `AboutSection` | ย่อหน้าแนะนำตัว, รูป, `SkillList` |
-| `projects` | `ProjectsSection` | `ProjectCard`, `ProjectFilter` (client, ถ้ามี) |
-| `experience` | `ExperienceSection` | `TimelineItem` |
-| `contact` | `ContactSection` | `ContactForm` (client) + `actions.ts` (server) |
+| `hero` | `HeroSection` | badge สถานะรับงาน, h1 + gradient, CTA, การ์ดสถิติ 4 ใบ |
+| `about` | `AboutSection` | bio จาก content, ที่ตั้ง, journey 2 รายการล่าสุด |
+| `skills` | `SkillsSection` | 3 กลุ่มสกิลจาก `content/skills.ts` |
+| `projects` | `ProjectsSection` | `components/ProjectCard` (รูป optional → fallback ตัวย่อ) |
+| `experience` | `ExperienceSection` | `components/TimelineItem` |
+| `contact` | `ContactSection` | การ์ดข้อมูลติดต่อ + `components/ContactForm` (client) + `actions.ts` |
 
 ## กฎการออกแบบ component
 
-### 1. Props interface ชัดเจน + ไม่รับ `any`
+### 1. Props interface ชัดเจน ไม่รับ `any`
 
 ```tsx
 interface ProjectCardProps {
-  project: Project;          // type จาก @/types
+  project: Project;
   locale: Locale;
-  labels: { viewDemo: string; viewCode: string };
-  priority?: boolean;        // ส่ง true เฉพาะการ์ดแรกที่อยู่ above-the-fold
+  labels: ProjectCardLabels;   // ข้อความที่แปลแล้ว
+  priority?: boolean;          // true เฉพาะการ์ดแรก
 }
 ```
 
-### 2. ห้ามส่ง `className` เข้าไปเพื่อ override style ของ component
+### 2. ห้ามส่ง `className` เพื่อ override สีของ component
 
 ```tsx
-// ❌ เปิดช่องให้ style แตกกระจาย
-<Card className="bg-red-500 p-0" />
-
-// ✅ ถ้าต้องการหน้าตาต่าง → ทำเป็น variant
-<Card variant="highlight" />
+<Card className="bg-red-500" />   // ❌
+<Card variant="highlight" />      // ✅
 ```
 
-ยกเว้น: `Container`, `Section`, `Icon` รับ `className` ได้เฉพาะ layout utility (margin/width) — ไม่ใช่สี
+`Container`, `Section`, `Card`, `Badge`, `Button` รับ `className` ได้เฉพาะ utility ของ layout (width / margin / flex / grid) — ไม่ใช่สี
 
-### 3. Component ที่ต้อง interactive → แยกเป็น client island เล็กสุด
+### 3. ข้อความมาจาก dictionary ผ่าน props เสมอ
+
+```tsx
+<Button>{labels.submit}</Button>          // ✅
+<Button>ส่งข้อความ</Button>                 // ❌
+```
+
+client component **ห้าม** import dictionary เอง — รับ slice ที่ต้องใช้ทาง props
+
+### 4. Section ดึง content เองได้ / component ย่อยรับ props เท่านั้น
+
+- `*Section` → `import { projects } from '@/content/projects'` ได้
+- `ProjectCard`, `TimelineItem`, primitive ทั้งหมด → รับ data ทาง props
+
+### 5. client island ต้องเป็น leaf ที่เล็กสุด
 
 ดู [01](./01-project-structure.md#rule-ดัน-client-boundary-ให้เป็น-leaf)
 
-### 4. ห้ามใส่ข้อความลง component ตรงๆ
-
-```tsx
-// ❌
-<Button>ส่งข้อความ</Button>
-
-// ✅ text มาจาก dictionary ผ่าน prop
-<Button>{labels.submit}</Button>
-```
-
-### 5. Component ต้องไม่ไปดึง content เอง ถ้าไม่ใช่ section
-
-- `*Section` = ดึง content จาก `@/content/*` ได้
-- card / item / primitive = **รับ data ทาง props เท่านั้น** (เทสง่าย, reuse ได้)
-
 ### 6. Icon
 
-- ใช้ inline svg component ใน `components/ui/icons/` หรือ icon library ที่ตกลงกันแล้วเท่านั้น (ยังไม่มี — ถ้าจะเพิ่มต้องถาม)
-- icon ที่เป็นการตกแต่ง → `aria-hidden="true"`
-- icon ที่เป็นปุ่มเดี่ยว → ปุ่มต้องมี `aria-label`
+- ทุกไอคอนใน `icons.tsx` ใส่ `aria-hidden` ไว้แล้ว — ปุ่ม/ลิงก์ที่มีแต่ไอคอนต้องมี `aria-label` เอง
+- เพิ่มไอคอนใหม่ให้ใส่ในไฟล์เดียวกัน ตามรูปแบบเดิม (`viewBox="0 0 24 24"`, `stroke="currentColor"`)
+- ห้ามเพิ่ม icon library ภายนอกโดยไม่ถาม
 
 ## ห้าม
 
-- ❌ import component ที่ยังไม่มีไฟล์จริง
+- ❌ import component ที่ยังไม่มีไฟล์จริง — สร้างไฟล์ก่อน แล้วอัปเดตตารางนี้
 - ❌ สร้าง `Button` / `Card` ตัวที่สอง — เพิ่ม variant ในตัวเดิม
-- ❌ ใส่ `'use client'` ที่ section หรือ layout ทั้งก้อน
+- ❌ ใส่ `'use client'` ที่ section, layout หรือ Header ทั้งก้อน
 - ❌ สร้าง component ใน `src/app/`
-- ❌ ก็อป class ชุด container/section spacing ซ้ำหลายที่ — ใช้ `Container` / `Section`
-- ❌ เพิ่ม UI library ภายนอก (MUI, shadcn ทั้งชุด, Chakra) โดยไม่ถามก่อน
+- ❌ ก็อป class ชุด container / section spacing ซ้ำ — ใช้ `Container` / `Section`
+- ❌ เพิ่ม UI library ภายนอก (MUI, Chakra, shadcn ทั้งชุด) โดยไม่ถามก่อน

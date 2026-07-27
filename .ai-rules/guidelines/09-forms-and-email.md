@@ -2,31 +2,37 @@
 
 > เว็บนี้มี form เดียว: **contact form ที่ส่งอีเมลจริง**
 > รูปแบบ: `<form action={serverAction}>` + `useActionState` — **ไม่มี** API client, ไม่มี form library, ไม่มี fetch จาก client
+> **implementation ปัจจุบันเป็น zero-dependency**: validator เขียนเอง + เรียก Resend REST API ด้วย `fetch`
 
-## สถาปัตยกรรม
+## สถาปัตยกรรม (ของจริงในโปรเจกต์)
 
 ```
 features/contact/
-├── ContactSection.tsx        # Server Component — heading + ประกอบฟอร์ม
+├── ContactSection.tsx        # Server Component — การ์ดข้อมูลติดต่อ + ประกอบฟอร์ม
 ├── components/
-│   └── ContactForm.tsx       # 'use client' — useActionState + แสดง error/สถานะ
-├── actions.ts                # 'use server' — validate → rate limit → ส่งเมล
-├── schema.ts                 # zod schema + type (แชร์ได้ทั้ง client/server)
-└── types.ts                  # ContactFormState
+│   └── ContactForm.tsx       # 'use client' — useActionState + map error code → ข้อความ
+├── actions.ts                # 'use server' — honeypot → validate → rate limit → ส่งเมล
+├── validation.ts             # validator + ContactInput + error code (ไม่มีข้อความในนี้)
+└── types.ts                  # ContactFormState (discriminated union)
 src/lib/
-├── env.ts                    # validate env ฝั่ง server
-├── mailer.ts                 # wrapper ของผู้ให้บริการอีเมล (server-only)
-└── rateLimit.ts              # จำกัดจำนวนครั้งต่อ IP
+├── env.ts                    # getMailConfig() — อ่าน env, คืน null ถ้ายังไม่ตั้งค่า
+├── mailer.ts                 # ส่งเมลผ่าน Resend REST API (server-only)
+└── rateLimit.ts              # จำกัด 3 ครั้ง / 10 นาที ต่อ IP (in-memory)
 ```
 
-## Dependency ที่ต้องเพิ่ม (ยังไม่ได้ติดตั้ง — ต้องขออนุมัติก่อนติดตั้ง)
+## Dependency
 
-| Package | ใช้ทำอะไร | หมายเหตุ |
-|---|---|---|
-| `zod` | validate input ทั้ง client hint + server | จำเป็น |
-| `resend` | ส่งอีเมล (แนะนำ: SDK เล็ก, ใช้กับ Server Action ได้ตรงๆ) | หรือ `nodemailer` ถ้าจะใช้ SMTP ของตัวเอง |
+**ตอนนี้ไม่ต้องติดตั้งอะไรเพิ่ม** — validation เขียนเองใน `validation.ts` และส่งเมลด้วย `fetch` ไปที่ `https://api.resend.com/emails`
 
-ติดตั้งแบบ pin exact: `npm i -E zod resend`
+ถ้าฟอร์มโตขึ้น (หลาย field, nested, transform) ค่อยพิจารณา `zod`:
+
+```bash
+npm i -E zod          # ต้องขออนุมัติก่อน — ดูกฎเหล็กข้อ 8 ใน README
+```
+
+แล้วแทน `validateContactForm` ด้วย `schema.safeParse` โดย **ยังคง return error เป็น code ไม่ใช่ข้อความ** เพื่อให้แปลตามภาษาได้
+
+> ถ้าจะใช้ SMTP ของตัวเองแทน Resend ให้เปลี่ยนแค่ `src/lib/mailer.ts` (interface `sendContactEmail(input) => SendResult`) ไฟล์อื่นไม่ต้องแก้
 
 ## Environment variables
 
@@ -39,17 +45,18 @@ CONTACT_FROM_EMAIL=
 ```
 
 ```ts
-// src/lib/env.ts — validate ตอน import (fail fast ตอน build/boot)
-import { z } from 'zod';
+// src/lib/env.ts — คืน null ถ้ายังไม่ตั้งค่า (ตั้งใจไม่ throw ตอน import เพื่อให้ build ผ่าน)
+export const getMailConfig = (): MailConfig | null => {
+  const apiKey = process.env.RESEND_API_KEY;
+  const fromEmail = process.env.CONTACT_FROM_EMAIL;
+  const toEmail = process.env.CONTACT_TO_EMAIL;
 
-const serverEnvSchema = z.object({
-  RESEND_API_KEY: z.string().min(1),
-  CONTACT_TO_EMAIL: z.string().email(),
-  CONTACT_FROM_EMAIL: z.string().email(),
-});
-
-export const serverEnv = serverEnvSchema.parse(process.env);
+  if (!apiKey || !fromEmail || !toEmail) return null;
+  return { apiKey, fromEmail, toEmail };
+};
 ```
+
+> **ทำไมไม่ throw ตอน import:** `actions.ts` import `mailer` ซึ่ง import `env` — ถ้า throw ตอน import จะทำให้ `npm run build` ล้มเหลวในเครื่องที่ยังไม่มี `.env.local` แทนที่จะล้มเฉพาะตอนมีคนกดส่งฟอร์ม
 
 **กฎเหล็กเรื่อง secret:**
 - ❌ ห้ามใส่ API key ใน `NEXT_PUBLIC_*`
@@ -57,26 +64,25 @@ export const serverEnv = serverEnvSchema.parse(process.env);
 - ❌ ห้าม `console.log(serverEnv)` หรือ log ค่า key แม้บางส่วน
 - ✅ `.env.local` ต้องอยู่ใน `.gitignore` (เช็คก่อน commit ทุกครั้ง)
 
-## Schema
+## Validation
 
 ```ts
-// features/contact/schema.ts
-import { z } from 'zod';
+// features/contact/validation.ts
+export type ContactErrorCode = 'required' | 'invalidEmail' | 'tooShort' | 'tooLong';
+export type FieldErrors = Partial<Record<ContactField, ContactErrorCode>>;
 
-export const MAX_MESSAGE_LENGTH = 2000;
+export type ValidationResult =
+  | { ok: true; data: ContactInput }
+  | { ok: false; fieldErrors: FieldErrors };
 
-export const contactSchema = z.object({
-  name: z.string().trim().min(1).max(80),
-  email: z.string().trim().email().max(160),
-  message: z.string().trim().min(10).max(MAX_MESSAGE_LENGTH),
-  // honeypot: bot มักกรอก field ที่ซ่อนไว้ — ต้องว่างเสมอ
-  company: z.string().max(0).optional(),
-});
+export const validateContactForm = (formData: FormData): ValidationResult => { /* ... */ };
 
-export type ContactInput = z.infer<typeof contactSchema>;
+/** honeypot: field ที่ซ่อนไว้ ต้องว่างเสมอ ถ้ามีค่า = bot */
+export const isHoneypotFilled = (formData: FormData): boolean => /* ... */;
 ```
 
-> ข้อความ error **ไม่อยู่ใน schema** — schema คืน error code/field แล้วให้ UI map เป็นข้อความจาก dictionary ตาม locale
+**กฎสำคัญ:** validator คืน **error code** ไม่ใช่ข้อความ — `ContactForm` map code เป็นข้อความจาก dictionary ตามภาษา
+ถ้าใส่ข้อความไทยลงใน validator ฝั่ง server ฟอร์มภาษาอังกฤษจะขึ้นข้อความไทย
 
 ## Server Action
 
@@ -84,41 +90,33 @@ export type ContactInput = z.infer<typeof contactSchema>;
 // features/contact/actions.ts
 'use server';
 
-import { headers } from 'next/headers';
-import { contactSchema } from './schema';
-import { sendContactEmail } from '@/lib/mailer';
-import { checkRateLimit } from '@/lib/rateLimit';
-import type { ContactFormState } from './types';
-
 export async function submitContact(
-  _prev: ContactFormState,
+  _prevState: ContactFormState,
   formData: FormData,
 ): Promise<ContactFormState> {
-  // 1. honeypot + validate
-  const parsed = contactSchema.safeParse({
-    name: formData.get('name'),
-    email: formData.get('email'),
-    message: formData.get('message'),
-    company: formData.get('company'),
-  });
+  // 1. honeypot — ตอบ success เพื่อไม่บอก bot ว่าถูกจับได้ แต่ไม่ส่งเมล
+  if (isHoneypotFilled(formData)) return { status: 'success' };
 
-  if (!parsed.success) {
-    return {
-      status: 'invalid',
-      fieldErrors: parsed.error.flatten().fieldErrors,   // ส่ง field + code ไม่ส่งข้อความดิบ
-    };
-  }
+  // 2. validate ฝั่ง server เสมอ
+  const result = validateContactForm(formData);
+  if (!result.ok) return { status: 'invalid', fieldErrors: result.fieldErrors };
 
-  // 2. rate limit ต่อ IP (กัน spam / abuse ค่าส่งเมล)
-  const ip = (await headers()).get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown';
-  if (!checkRateLimit(ip)) return { status: 'rateLimited' };
+  // 3. rate limit ต่อ IP
+  if (!checkRateLimit(await getClientIp())) return { status: 'rateLimited' };
 
-  // 3. ส่งเมล — ข้อความ error จริงไม่ส่งกลับไปที่ client
+  // 4. ส่งเมล — บรรทัดสุดท้าย เกิดเมื่อผ่านทุก guard
   try {
-    await sendContactEmail(parsed.data);
+    const sendResult = await sendContactEmail(result.data);
+
+    if (sendResult === 'notConfigured') {
+      console.error('[contact] mail config missing');
+      return { status: 'error' };
+    }
+    if (sendResult === 'failed') return { status: 'error' };
+
     return { status: 'success' };
   } catch (error) {
-    console.error('[contact] send failed', error);   // log ฝั่ง server เท่านั้น
+    console.error('[contact] unexpected send failure', error);
     return { status: 'error' };
   }
 }
@@ -139,10 +137,12 @@ export async function submitContact(
 // features/contact/types.ts
 export type ContactFormState =
   | { status: 'idle' }
-  | { status: 'invalid'; fieldErrors: Partial<Record<'name' | 'email' | 'message', string[]>> }
+  | { status: 'invalid'; fieldErrors: FieldErrors }   // FieldErrors = Partial<Record<ContactField, ContactErrorCode>>
   | { status: 'rateLimited' }
   | { status: 'success' }
   | { status: 'error' };
+
+export const INITIAL_CONTACT_STATE: ContactFormState = { status: 'idle' };
 ```
 
 ```tsx
@@ -221,23 +221,38 @@ export function ContactForm({ labels }: ContactFormProps) {
 ## Mailer
 
 ```ts
-// src/lib/mailer.ts  — server-only
-import { Resend } from 'resend';
-import { serverEnv } from './env';
-import type { ContactInput } from '@/features/contact/schema';
+// src/lib/mailer.ts — server-only, ไม่พึ่ง SDK
+export type SendResult = 'sent' | 'notConfigured' | 'failed';
 
-const resend = new Resend(serverEnv.RESEND_API_KEY);
+/** ตัด CR/LF ก่อนเอาค่าของผู้ใช้ไปใส่ header (กัน email header injection) */
+const sanitizeHeaderValue = (value: string): string =>
+  value.replace(/[\r\n]+/g, ' ').trim().slice(0, 100);
 
-export async function sendContactEmail(input: ContactInput): Promise<void> {
-  const { error } = await resend.emails.send({
-    from: serverEnv.CONTACT_FROM_EMAIL,     // ต้องเป็นโดเมนที่ verify แล้ว
-    to: serverEnv.CONTACT_TO_EMAIL,
-    replyTo: input.email,                   // ตอบกลับหาคนส่งได้
-    subject: `[Portfolio] ${input.name}`,
-    text: `From: ${input.name} <${input.email}>\n\n${input.message}`,  // plain text = ไม่มีช่อง XSS
+export async function sendContactEmail(input: ContactInput): Promise<SendResult> {
+  const config = getMailConfig();
+  if (!config) return 'notConfigured';
+
+  const response = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${config.apiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      from: config.fromEmail,          // ต้องเป็นโดเมนที่ verify กับ Resend แล้ว
+      to: [config.toEmail],
+      reply_to: input.email,           // ตอบกลับหาคนส่งได้
+      subject: `[Portfolio] ${sanitizeHeaderValue(input.name)}`,
+      text: `From: ${input.name} <${input.email}>\n\n${input.message}`,
+    }),
   });
 
-  if (error) throw new Error(error.message);
+  if (!response.ok) {
+    console.error('[mailer] resend responded with', response.status);   // log แค่ status ห้าม log body
+    return 'failed';
+  }
+
+  return 'sent';
 }
 ```
 

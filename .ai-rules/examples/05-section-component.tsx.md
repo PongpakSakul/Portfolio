@@ -113,14 +113,19 @@ export function ProjectCard({ project, locale, labels, priority = false }: Proje
           ))}
         </ul>
 
-        <Link
-          href={`/${locale}/projects/${project.slug}`}
-          className="text-sm font-medium text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
-          {/* ข้อความลิงก์ต้องสื่อความ — ใส่ชื่อโปรเจกต์ให้ screen reader ผ่าน sr-only */}
-          {labels.readMore}
-          <span className="sr-only"> — {project.title}</span>
-        </Link>
+        {/* ยังไม่มีหน้า detail — ลิงก์ออกไป demo/repo โดยตรง
+            ลิงก์ไอคอน + ข้อความสั้น ต้องมี aria-label ที่ระบุชื่อโปรเจกต์ */}
+        {project.links?.demo && (
+          <a
+            href={project.links.demo}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={interpolate(labels.openDemo, { name: project.title })}
+            className="text-sm font-medium text-accent"
+          >
+            {labels.viewDemo}
+          </a>
+        )}
       </div>
     </article>
   );

@@ -2,52 +2,55 @@
 
 ## Folder layout
 
+โครงจริงในโปรเจกต์ (one-page portfolio, 2 ภาษา):
+
 ```
 src/
 ├── app/                              # App Router เท่านั้น — ห้ามวาง UI ทั่วไปที่นี่
-│   ├── layout.tsx                    # root layout (html/body, font, ThemeProvider)
-│   ├── globals.css                   # Tailwind v4 entry + @theme tokens
-│   ├── sitemap.ts                    # sitemap
-│   ├── robots.ts                     # robots
-│   ├── api/                           # route handler (ใช้เท่าที่จำเป็น — ปกติใช้ Server Action)
+│   ├── globals.css                   # Tailwind v4 entry + @custom-variant dark + @theme tokens
+│   ├── sitemap.ts
+│   ├── robots.ts
 │   └── [locale]/                     # th | en
-│       ├── layout.tsx                # locale layout — Header/Footer, lang attr
-│       ├── page.tsx                  # หน้าแรก (hero + sections)
-│       ├── opengraph-image.tsx       # OG image ต่อ locale
-│       ├── not-found.tsx
-│       └── projects/
-│           ├── page.tsx              # project list
-│           └── [slug]/page.tsx       # project detail
-├── components/                       # UI ที่ใช้ข้ามหลาย section/route
-│   ├── ui/                           # primitive: Button, Card, Badge, Input, ...
-│   └── layout/                       # Header, Footer, Nav, ThemeToggle, LocaleToggle
-├── features/                         # section ของเว็บที่มีของหลายชิ้น
-│   └── <section>/                    # hero, about, projects, experience, contact
-│       ├── <Section>Section.tsx
-│       ├── components/
-│       └── utils/
+│       ├── layout.tsx                # ★ root layout ตัวจริง (มี html/body, font, theme script, Header/Footer)
+│       ├── page.tsx                  # หน้าเดียวของเว็บ — ประกอบ 6 section
+│       ├── opengraph-image.tsx       # OG image 1200×630 ต่อ locale
+│       └── not-found.tsx
+├── components/
+│   ├── ui/                           # Container, Section, Button/LinkButton, Card, Badge, Field, icons
+│   └── layout/                       # Header, Footer, SkipToContent, ThemeToggle*, LocaleToggle*, MobileNav*, navItems
+├── features/                         # 1 โฟลเดอร์ = 1 section บนหน้าเว็บ
+│   ├── hero/HeroSection.tsx
+│   ├── about/AboutSection.tsx
+│   ├── skills/SkillsSection.tsx
+│   ├── projects/{ProjectsSection.tsx, components/ProjectCard.tsx}
+│   ├── experience/{ExperienceSection.tsx, components/TimelineItem.tsx}
+│   └── contact/{ContactSection.tsx, components/ContactForm.tsx*, actions.ts, validation.ts, types.ts}
 ├── content/                          # เนื้อหาจริง (typed) — ดู 06-content-model.md
-│   ├── projects.ts
-│   ├── experience.ts
-│   ├── skills.ts
-│   └── profile.ts
+│   ├── profile.ts, projects.ts, experience.ts, skills.ts
+│   └── helpers.ts                    # pick, sortProjects, getFeaturedProjects, getProjectInitials
 ├── i18n/                             # ดู 04-i18n.md
-│   ├── config.ts                     # locales, defaultLocale, type Locale
-│   ├── dictionaries/th.ts
-│   ├── dictionaries/en.ts
-│   └── getDictionary.ts
-├── lib/                              # integration + wrapper (email client, rate limit, env)
-├── hooks/                            # custom hooks (client-side)
-├── utils/                            # pure helpers (format, slugify, cn)
-├── types/                            # shared type ที่ใช้หลายที่
-└── middleware.ts                     # locale redirect
+│   ├── config.ts                     # LOCALES, DEFAULT_LOCALE, type Locale
+│   ├── getDictionary.ts
+│   └── dictionaries/{th.ts, en.ts}
+├── lib/                              # site.ts, env.ts, mailer.ts, rateLimit.ts (server-only)
+├── utils/                            # cn, cookie, formatDate, interpolate
+├── types/content.ts
+└── proxy.ts                          # locale redirect (Next 16 เปลี่ยนชื่อจาก middleware.ts)
 ```
+
+`*` = client island — ทั้งโปรเจกต์มีแค่ 4 ไฟล์: `ThemeToggle`, `LocaleToggle`, `MobileNav`, `ContactForm`
+
+**หมายเหตุสำคัญ 2 ข้อ**
+1. **ไม่มี `app/layout.tsx`** — `app/[locale]/layout.tsx` ทำหน้าที่เป็น root layout เพราะเป็นตัวเดียวที่รู้ภาษาจึงตั้ง `<html lang>` ได้ถูก ห้ามเพิ่ม `app/layout.tsx` กลับมา (จะทำให้มี `<html>` ซ้อนกัน)
+2. **ยังไม่มีหน้า project detail** — การ์ดผลงานลิงก์ออกไป demo/repo ถ้าจะเพิ่มหน้า detail ให้สร้าง `app/[locale]/projects/[slug]/page.tsx` (type `Project.slug` รองรับไว้แล้ว) และเพิ่มเข้า `sitemap.ts`
+3. **ยังไม่มี `hooks/` และ `app/api/`** — สร้างเมื่อจำเป็นจริง (ฟอร์มใช้ Server Action จึงไม่ต้องมี route handler)
 
 ## ลงไฟล์ที่ไหน — Decision tree
 
 | ของชิ้นนี้... | ไปที่... |
 |---|---|
 | route (หน้าเว็บ) | `app/[locale]/<path>/page.tsx` — บางที่สุด แค่ประกอบ section |
+| การ redirect / rewrite ระดับ request | `src/proxy.ts` (ห้ามสร้าง `middleware.ts` — deprecated ใน Next 16) |
 | section ของหน้าแรก (Hero, About, Contact) | `features/<section>/<Section>Section.tsx` |
 | component เล็กที่ใช้แค่ใน section นั้น | `features/<section>/components/` |
 | primitive ที่ใช้ ≥ 2 ที่ (Button, Card, Badge) | `components/ui/` |

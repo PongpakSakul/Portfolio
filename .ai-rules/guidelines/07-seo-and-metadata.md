@@ -80,7 +80,9 @@ export async function generateMetadata({
 }
 ```
 
-### หน้า dynamic (project detail)
+### หน้า dynamic (ยังไม่มีในโปรเจกต์ — ใช้เมื่อเพิ่มหน้า project detail)
+
+> ตอนนี้เว็บเป็น one-page ไม่มี route `/projects/[slug]` ถ้าจะเพิ่ม ให้ทำตาม pattern นี้ แล้วอัปเดต `sitemap.ts` ด้วย
 
 ```tsx
 // app/[locale]/projects/[slug]/page.tsx

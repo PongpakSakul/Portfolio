@@ -106,10 +106,10 @@ key={Date.now()}
 export interface ExperienceItem { id: string; /* ... */ }
 ```
 
-### Rule 2.5 — `slug` เป็นทั้ง key และ route
+### Rule 2.5 — `slug` เป็น key วันนี้ และเป็น route วันหน้า
 
-`Project.slug` ถูกใช้ 3 ที่: React key, `generateStaticParams`, URL `/[locale]/projects/[slug]`
-ดังนั้น:
+ตอนนี้ `Project.slug` ใช้เป็น React key ของการ์ดผลงาน และถ้าเพิ่มหน้า detail ในอนาคตจะกลายเป็น URL `/[locale]/projects/[slug]` + ค่าใน `generateStaticParams`
+ดังนั้นตั้งกฎไว้ตั้งแต่ตอนนี้:
 - ต้องเป็น **kebab-case, ASCII, ไม่มีช่องว่าง** (`inventory-dashboard`)
 - **ห้ามเปลี่ยนหลัง deploy** (ลิงก์เก่าจะตาย) — ถ้าต้องเปลี่ยนจริงให้ทำ redirect ใน `next.config.ts`
 - ต้อง unique — ถ้าเผลอซ้ำ `generateStaticParams` จะสร้าง route ทับกัน
