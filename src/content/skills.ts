@@ -1,27 +1,49 @@
 import type { SkillGroup } from '@/types/content';
 
-// TODO: ปรับให้ตรงกับทักษะจริง — ชื่อเทคโนโลยีไม่ต้องแปล
 export const skillGroups: SkillGroup[] = [
   {
     id: 'frontend',
     label: { th: 'Frontend Development', en: 'Frontend Development' },
     items: [
-      'Next.js (App Router)',
-      'React 19',
       'TypeScript',
-      'Tailwind CSS v4',
-      'HTML5 / CSS3',
-      'Zustand',
+      'React',
+      'Next.js (App Router)',
+      'Tailwind CSS',
+      'Redux Toolkit & RTK Query',
+      'React Router',
+      'Module Federation',
+      'Rsbuild / RSLib',
+      'Lightweight Charts',
+      'Recharts',
     ],
   },
   {
     id: 'backend',
     label: { th: 'Backend & Databases', en: 'Backend & Databases' },
-    items: ['Node.js', 'Express', 'PostgreSQL', 'MongoDB', 'REST API', 'Prisma'],
+    items: [
+      'Node.js',
+      'Express',
+      'REST API Design',
+      'Inversify Dependency Injection',
+      'PostgreSQL (pg / SQL)',
+      'MySQL (mysql2 / SQL)',
+      'Apache Kafka',
+      'AWS S3',
+      'OCR & AI Integrations',
+    ],
   },
   {
     id: 'tooling',
     label: { th: 'Tools & DevOps', en: 'Tools & DevOps' },
-    items: ['Git & GitHub', 'Docker', 'Vercel', 'Figma', 'CI/CD', 'Postman'],
+    items: [
+      'Git',
+      'Docker & Docker Compose',
+      'ESLint',
+      'Jest & Supertest',
+      'Vitest & React Testing Library',
+      'fast-check',
+      'Bitbucket Pipelines',
+      'Husky & Commitlint',
+    ],
   },
 ];

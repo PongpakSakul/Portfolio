@@ -1,51 +1,48 @@
 import type { Project } from '@/types/content';
 
-// TODO: แทนที่ด้วยผลงานจริง — เพิ่ม/ลบได้ที่ไฟล์นี้ที่เดียว ไม่ต้องแก้ component
 export const projects: Project[] = [
   {
-    slug: 'ecommerce-micro-frontend',
-    title: 'E-Commerce Micro-Frontend Platform',
+    slug: 'stock-portfolio-tracker',
+    title: 'Stock Portfolio Tracker',
     summary: {
-      th: 'แพลตฟอร์มอีคอมเมิร์ซที่รองรับผู้ใช้พร้อมกันจำนวนมาก ออกแบบด้วยสถาปัตยกรรม Micro-Frontend พร้อมระบบตะกร้าและการชำระเงิน',
-      en: 'High-traffic e-commerce platform built on a micro-frontend architecture with cart and checkout flows.',
-    },
-    role: { th: 'Frontend Developer', en: 'Frontend Developer' },
-    tech: ['Next.js', 'TypeScript', 'Tailwind CSS', 'Stripe'],
-    year: 2025,
-    featured: true,
-    links: {
-      demo: 'https://example.com',
-      repo: 'https://github.com/your-username/ecommerce-platform',
-    },
-  },
-  {
-    slug: 'ai-task-manager',
-    title: 'AI-Powered Task Manager',
-    summary: {
-      th: 'แอปบริหารงานสำหรับทีมพัฒนา ซิงค์ข้อมูลแบบเรียลไทม์ พร้อมผู้ช่วย AI ช่วยจัดลำดับความสำคัญของงาน',
-      en: 'Team task manager with real-time sync and an AI assistant that helps prioritise work.',
+      th: 'เว็บแอปติดตามพอร์ตหุ้นและ ETF สหรัฐฯ สำหรับผู้ลงทุนไทยที่ใช้ Dime แสดงจุดซื้อและต้นทุนเฉลี่ยบนกราฟราคา พร้อม OCR อ่านสลิปและสรุปผลตอบแทนเป็น USD/THB',
+      en: 'A US stock and ETF portfolio tracker for Thai Dime investors, with purchase points and average cost on price charts, slip OCR, and USD/THB performance summaries.',
     },
     role: { th: 'Full-Stack Developer', en: 'Full-Stack Developer' },
-    tech: ['React', 'Node.js', 'PostgreSQL', 'Socket.IO'],
-    year: 2024,
-    featured: true,
+    tech: [
+      'Next.js 14',
+      'React 18',
+      'TypeScript',
+      'Redux Toolkit',
+      'Express 4',
+      'PostgreSQL',
+      'Docker Compose',
+      'Lightweight Charts',
+    ],
+    year: 2026,
+    featured: false,
     links: {
-      repo: 'https://github.com/your-username/ai-task-manager',
+      repo: 'https://github.com/PongpakSakul/StockMarket',
     },
   },
   {
-    slug: 'crypto-analytics-dashboard',
-    title: 'Crypto Analytics Dashboard',
+    slug: 'inven-store-inventory-operations',
+    title: 'Store Inventory Service',
     summary: {
-      th: 'แดชบอร์ดวิเคราะห์ราคาสินทรัพย์ดิจิทัลแบบเรียลไทม์ ปรับแต่ง widget ได้ และรองรับโหมดมืด',
-      en: 'Real-time crypto analytics dashboard with configurable widgets and dark mode support.',
+      th: 'ระบบปฏิบัติการจัดการสต็อกสาขาสำหรับ Super App ครอบคลุมการรับสินค้า รับพิเศษ โอนระหว่างสาขา คืนสินค้า ตัดจำหน่าย และเรียกคืนสินค้า โดยเชื่อม frontend กับ BFF และ inventory service แบบโมดูลาร์',
+      en: 'A Super App–integrated store inventory operations system covering standard and special receiving, inter-store transfers, returns, write-offs, and product recalls through a modular frontend, BFF, and inventory service.',
     },
-    role: { th: 'Frontend Developer', en: 'Frontend Developer' },
-    tech: ['Next.js', 'Tailwind CSS', 'WebSocket', 'Chart.js'],
-    year: 2024,
+    role: { th: 'Full-Stack Developer', en: 'Full-Stack Developer' },
+    tech: [
+      'React 19',
+      'TypeScript',
+      'Redux Toolkit',
+      'Module Federation',
+      'Express',
+      'MySQL',
+      'AWS'
+    ],
+    year: 2026,
     featured: true,
-    links: {
-      demo: 'https://example.com',
-    },
   },
 ];

@@ -3,7 +3,7 @@ import type { Dictionary } from './th';
 /** type Dictionary บังคับให้ key ครบตรงกับ th.ts — ถ้าขาด/เกิน build จะไม่ผ่าน */
 const en: Dictionary = {
   meta: {
-    homeTitle: 'Portfolio | Frontend & Full-Stack Developer',
+    homeTitle: 'Portfolio | Full-Stack Developer',
     homeDescription:
       'Selected work, experience, and skills in modern web development. Built with the Next.js App Router, TypeScript, and Tailwind CSS.',
     ogHeadline: 'Building fast, modern digital experiences',

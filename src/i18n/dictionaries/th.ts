@@ -4,7 +4,7 @@
  */
 const th = {
   meta: {
-    homeTitle: 'พอร์ตโฟลิโอ | Frontend & Full-Stack Developer',
+    homeTitle: 'พอร์ตโฟลิโอ | Full-Stack Developer',
     homeDescription:
       'รวมผลงาน ประสบการณ์ และทักษะการพัฒนาเว็บแอปพลิเคชัน สร้างด้วย Next.js App Router, TypeScript และ Tailwind CSS',
     ogHeadline: 'สร้างประสบการณ์ดิจิทัลที่ทันสมัยและรวดเร็ว',
